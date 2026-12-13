@@ -12,6 +12,14 @@ Chrome 擴充（Manifest V3）：把 PTT、Dcard、YouTube、Instagram 變成「
 
 不使用任何信箱品牌的名稱、logo 或配色。設計稿：Claude Design 畫布「摸魚信箱 設計稿」，原始檔在 `design/`。
 
+## 安裝
+
+1. 下載這個 repo（綠色 Code 按鈕 → Download ZIP，解壓縮），或 `git clone`。
+2. Chrome 開 `chrome://extensions`，打開右上角「開發人員模式」。
+3. 按「載入未封裝項目」，選`src/`。
+
+Chrome 線上應用程式商店版本審核中，上架後會放連結。
+
 ## 安裝（開發版）
 
 1. Chrome 開 `chrome://extensions`，右上角打開「開發人員模式」
@@ -49,3 +57,7 @@ design/     設計稿原始檔（Claude Design .dc.html）
 promo/      宣傳用 GIF、MP4、截圖、cover.png
 test/       測試腳本
 ```
+
+## 授權
+
+MIT。
