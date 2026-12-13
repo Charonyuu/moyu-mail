@@ -183,13 +183,22 @@ async function renderReader(id) {
   } catch (e) { d = { body: `讀取失敗：${e.message}` }; }
   if (S.open !== id) return;
   $('#detail').innerHTML = detailHTML(m, d);
+  if (m.src === 'yt') {
+    // 低調模式：滑鼠在影片上才播，移開就暫停並蓋成待下載的檔案（.away 顯示 .cover）。
+    // 不用 CSS :hover：滑鼠直接進 YouTube iframe 時外層收不到，所以移開時讓檔案卡接住滑鼠。
+    const att = $('#att');
+    att.classList.add('away');
+    att.addEventListener('mouseenter', () => { att.classList.remove('away'); if (S.settings.blur) $('#att iframe') ? ytCmd('playVideo') : startVideo(); });
+    att.addEventListener('mouseleave', () => { att.classList.add('away'); if (S.settings.blur) ytCmd('pauseVideo'); });
+  }
 }
 function detailHTML(m, d) {
   let h = `<div class="content">${esc(d.body || '（沒有內文）')}</div>`;
   if (d.meta || m.meta) h += `<div class="muted" style="margin-top:8px">${esc(d.meta || m.meta)}</div>`;
   if (m.src === 'yt') {
-    h += `<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px"><div class="muted">1 個附件・點一下在信裡播放</div>
+    h += `<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px"><div class="muted">1 個附件・${S.settings.blur ? '滑鼠移上去就播放' : '點一下在信裡播放'}</div>
       <div class="attach" id="att"><button class="player" id="play" aria-label="播放 ${esc(m.attach.name)}"><img src="${esc(m.thumb)}" alt=""><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>${m.attach.length ? `<span class="len">${esc(m.attach.length)}</span>` : ''}</button>
+      <div class="cover" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 12l4 2.5-4 2.5z"/></svg><div class="fn">${esc(m.attach.name)}</div><div class="fs">無法預覽這個檔案，請下載後開啟</div><span class="dl">下載</span></div>
       <div class="meta">${svg('video')}<span class="name">${esc(m.attach.name)}</span><span class="muted">MP4</span><button class="small" id="mini">縮成小視窗</button></div></div></div>`;
   }
   const imgs = d.images || [];
@@ -216,6 +225,16 @@ function render() {
 }
 
 // ---------------- 老闆鍵 ----------------
+function startVideo() {
+  const btn = $('#play');
+  if (!btn || btn.querySelector('iframe')) return;
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(S.mails.get(S.open).videoId)}?autoplay=1&rel=0&enablejsapi=1`;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  btn.replaceChildren(f);
+}
+// YouTube 內嵌播放器的 postMessage 指令（enablejsapi=1）
+function ytCmd(func) { $('#att iframe')?.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); }
 function setBoss(on) {
   if (on && S.settings.boss === 'url' && S.settings.bossUrl) { location.href = S.settings.bossUrl; return; }
   S.boss = on;
@@ -259,14 +278,7 @@ document.addEventListener('click', (e) => {
   if (t.closest('#bossBtn')) { setBoss(true); return; }
   if (t.closest('#settingsBtn')) { chrome.tabs.create({ url: chrome.runtime.getURL('popup.html') }); return; }
   if (t.closest('#showAll')) { S.showAll = true; $('#detail').innerHTML = detailHTML(S.mails.get(S.open), S.details.get(S.open)); return; }
-  if (t.closest('#play')) {
-    const m = S.mails.get(S.open);
-    const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.videoId)}?autoplay=1&rel=0`;
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    t.closest('#play').replaceChildren(f);
-    return;
-  }
+  if (t.closest('#play')) { startVideo(); return; }
   if (t.closest('#mini')) { $('#att').classList.toggle('mini'); t.closest('#mini').textContent = $('#att').classList.contains('mini') ? '放回信裡' : '縮成小視窗'; return; }
   const act = t.closest('[data-act]')?.dataset.act;
   if (act === 'archive') { location.hash = 'f/' + encodeURIComponent(S.folder); return; }

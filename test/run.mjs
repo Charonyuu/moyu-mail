@@ -43,7 +43,7 @@ for (const src of ['ptt', 'yt', 'sys']) {
   await p.evaluate((m) => (location.hash = 'm/' + encodeURIComponent(m)), mid);
   await p.waitForFunction(() => !document.querySelector('#detail .muted')?.textContent.includes('載入中'), null, { timeout: 30000 }).catch(() => console.log('detail timeout', src));
   await p.waitForTimeout(1500);
-  if (src === 'yt') { await p.click('#play'); await p.waitForTimeout(6000); }
+  if (src === 'yt') { await p.hover('#att'); await p.waitForTimeout(6000); }
   await shot('2-read-' + src);
   if (src === 'ptt') { await p.$eval('.reader', (r) => (r.scrollTop = r.scrollHeight)); await p.waitForTimeout(800); await shot('2-read-' + src + '-bottom'); }
   console.log('read', src, (await p.$eval('#detail', (d) => d.innerText.slice(0, 120).replace(/\n/g, ' / '))));

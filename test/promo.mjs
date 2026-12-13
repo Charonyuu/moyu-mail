@@ -48,9 +48,14 @@ await p.click('.row[data-open^="yt:"]:has(.tag:text-is("貓"))').catch(() => p.c
 await p.waitForTimeout(1500);
 await p.$eval('.reader', (r) => r.scrollTo({ top: r.scrollHeight, behavior: 'smooth' }));
 await p.waitForTimeout(900);
-await p.click('#play');
-await p.waitForTimeout(9000);
+await p.mouse.move(120, 700, { steps: 10 }); // 先看到「待下載的檔案」
+await p.waitForTimeout(1800);
+await p.hover('#att');
+await p.waitForTimeout(8000);
 await shot('4-video');
+await p.mouse.move(120, 700, { steps: 15 }); // 滑鼠移開：暫停、蓋回檔案
+await p.waitForTimeout(1800);
+await shot('4b-video-away');
 await p.keyboard.press('Escape');
 await p.waitForTimeout(2500);
 await shot('5-boss');

@@ -36,10 +36,10 @@ await shot('screenshot-2-ptt-thread.png');
 const ytId = await p.evaluate(() => [...S.mails.values()].find((m) => m.src === 'yt' && m.tag === '貓')?.id || [...S.mails.values()].find((m) => m.src === 'yt').id);
 await p.evaluate((i) => (location.hash = 'm/' + encodeURIComponent(i)), ytId);
 await p.waitForTimeout(2500);
-await p.click('#play');
-await p.waitForTimeout(7000);
 await p.$eval('.reader', (r) => { const a = r.querySelector('#att'); r.scrollTop = Math.max(0, a.offsetTop - 120); });
 await p.waitForTimeout(500);
+await p.hover('#att');
+await p.waitForTimeout(7000);
 await shot('screenshot-3-video.png');
 // 老闆鍵
 await p.evaluate(() => (location.hash = 'f/inbox'));
