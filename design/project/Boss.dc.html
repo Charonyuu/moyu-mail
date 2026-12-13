@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>2027 年度預算規劃</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#fff;color:#1f2328}
+a{color:#4a5260;text-decoration:none}a:hover{color:#1f2328}
+td,th{border-right:1px solid #e1e4ea;border-bottom:1px solid #e1e4ea;padding:0 8px;height:26px;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 14px; padding: 10px 16px 6px; flex-wrap: wrap">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1e7b5a" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+    <div>
+      <div style="font-size: 18px">2027 年度預算規劃</div>
+      <div style="display: flex; gap: 14px; font-size: 13px; color: #4a5260"><span>檔案</span><span>編輯</span><span>檢視</span><span>插入</span><span>格式</span><span>資料</span><span>工具</span></div>
+    </div>
+    <span style="margin-left: auto; font-size: 13px; color: #4a5260">上次編輯是在 2 分鐘前</span>
+    <button style="height: 36px; padding: 0 18px; border: 0; border-radius: 18px; background: #cfe8dc; font: inherit; font-size: 14px; color: #12452f">共用</button>
+  </header>
+  <div style="display: flex; align-items: center; gap: 6px; margin: 0 12px; padding: 6px 10px; background: #eef2f5; border-radius: 20px; font-size: 13px; color: #3c4350; flex-wrap: wrap">
+    <span>100%</span><span style="width: 1px; height: 18px; background: #c7cedb"></span><span>NT$</span><span>%</span><span>.0</span><span style="width: 1px; height: 18px; background: #c7cedb"></span><span>預設字型</span><span>10</span><span style="width: 1px; height: 18px; background: #c7cedb"></span><b>B</b><i>I</i><span style="text-decoration: line-through">S</span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 6px 16px; border-bottom: 1px solid #e1e4ea; font-size: 13px">
+    <span style="width: 70px; color: #4a5260">F7</span><span style="color: #4a5260; font-style: italic">fx</span><span style="font-family: ui-monospace, monospace">=SUM(B7:E7)</span>
+  </div>
+  <div style="flex: 1; overflow: auto">
+    <table style="border-collapse: collapse; font-size: 13px; min-width: 100%">
+      <thead>
+        <tr style="background: #f5f7fa; color: #4a5260">
+          <th style="width: 40px"></th>
+          <sc-for list="{{cols}}" as="c" hint-placeholder-count="9"><th style="font-weight: 400; min-width: 110px">{{c}}</th></sc-for>
+        </tr>
+      </thead>
+      <tbody>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="24">
+          <tr style="font-weight: {{r.weight}}; background: {{r.bg}}">
+            <td style="background: #f5f7fa; color: #4a5260; text-align: center">{{r.n}}</td>
+            <td>{{r.a}}</td><td style="text-align: right">{{r.b}}</td><td style="text-align: right">{{r.c}}</td><td style="text-align: right">{{r.d}}</td><td style="text-align: right">{{r.e}}</td><td style="text-align: right; outline: {{r.sel}}">{{r.f}}</td><td style="text-align: right; color: {{r.gColor}}">{{r.g}}</td><td>{{r.h}}</td><td></td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+  </div>
+  <footer style="display: flex; align-items: center; gap: 4px; padding: 4px 12px; border-top: 1px solid #e1e4ea; background: #f5f7fa; font-size: 13px; flex-wrap: wrap">
+    <span style="padding: 6px 14px; background: #fff; border-radius: 4px; color: #1e7b5a; font-weight: 700">總表</span><span style="padding: 6px 14px">行銷</span><span style="padding: 6px 14px">研發</span><span style="padding: 6px 14px">人事</span>
+    <span style="margin-left: auto; color: #4a5260">加總：NT$ 47,430,000</span>
+    <a href="Main.dc.html" style="margin-left: 16px; font-size: 12px">就緒</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fmt = (v) => v.toLocaleString('en-US');
+    const depts = [['行銷部', 2100, 2350, 2200, 2800], ['研發部', 4200, 4300, 4500, 4600], ['業務部', 1800, 1900, 2100, 2400], ['人事部', 650, 640, 700, 720], ['客服部', 520, 540, 560, 600], ['財務部', 410, 420, 430, 450], ['資訊部', 980, 1020, 1100, 1180], ['行政部', 300, 310, 320, 330]];
+    const rows = [
+      { a: '部門（單位：千元）', b: 'Q1', c: 'Q2', d: 'Q3', e: 'Q4', f: '合計', g: '較去年', h: '備註', weight: 700, bg: '#e7f3ed' },
+      ...depts.map(([a, ...q], i) => { const t = q.reduce((s, x) => s + x, 0); const pct = [6.2, 3.1, 8.4, -1.5, 2.0, 0.8, 5.7, -0.4][i];
+        return { a, b: fmt(q[0]), c: fmt(q[1]), d: fmt(q[2]), e: fmt(q[3]), f: fmt(t), g: (pct > 0 ? '+' : '') + pct + '%', h: i === 1 ? '含新專案人力' : '', gColor: pct < 0 ? '#b42318' : '#1d5c32' }; }),
+    ];
+    const tot = depts.reduce((s, [, ...q]) => s.map((v, k) => v + q[k]), [0, 0, 0, 0]);
+    rows.push({ a: '總計', b: fmt(tot[0]), c: fmt(tot[1]), d: fmt(tot[2]), e: fmt(tot[3]), f: fmt(tot.reduce((s, x) => s + x, 0)), g: '+4.3%', h: '', weight: 700, bg: '#f5f7fa' });
+    while (rows.length < 24) rows.push({});
+    rows.forEach((r, i) => { r.n = i + 1; r.weight = r.weight || 400; r.bg = r.bg || '#ffffff'; r.sel = i === 6 ? '2px solid #1e7b5a' : 'none'; r.gColor = r.gColor || '#1f2328'; });
+    return { cols: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'], rows };
+  }
+}
+</script>
+</body>
+</html>

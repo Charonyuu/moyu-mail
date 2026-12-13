@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>摸魚信箱 設定</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:380px;font:13px/1.5 "Noto Sans TC","PingFang TC",system-ui,sans-serif;color:#1f2328;background:#fff}
+main{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.hd{display:flex;align-items:center;gap:10px}.hd b{font-size:17px}.muted{color:#4a5260}
+.open{display:flex;align-items:center;justify-content:center;height:44px;border-radius:22px;background:#2f5bea;color:#fff;font-size:15px;font-weight:500;border:0;cursor:pointer;font-family:inherit}
+.open:hover{background:#2449c6}
+section{display:flex;flex-direction:column;gap:8px}
+section+section{border-top:1px solid #e3e7ee;padding-top:12px}
+h2{margin:0;font-size:13px;color:#4a5260;font-weight:500}
+label.f{display:flex;flex-direction:column;gap:4px}
+input[type=text],input[type=url]{width:100%;height:34px;border:1px solid #c7cedb;border-radius:8px;padding:0 10px;font:inherit}
+label.c{display:flex;align-items:center;gap:8px}label.c input{width:16px;height:16px;margin:0}
+.kv{display:flex;justify-content:space-between;align-items:center}
+kbd{font:12px ui-monospace,monospace;border:1px solid #c7cedb;border-radius:4px;padding:1px 6px}
+a{color:#2f5bea;text-decoration:none}
+.saved{color:#1d5c32;min-height:18px}
+</style>
+</head>
+<body>
+<main>
+  <div class="hd"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2f5bea" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><b>摸魚信箱</b><span class="muted">v0.1</span></div>
+  <button class="open" id="open">開啟信箱</button>
+  <section>
+    <h2>信件來源</h2>
+    <label class="f">PTT 看板（逗號分隔）<input type="text" id="ptt"></label>
+    <label class="f">Dcard 看板<input type="text" id="dcard"></label>
+    <label class="f">YouTube 沒登入時的搜尋關鍵字<input type="text" id="ytKeywords"></label>
+    <label class="c"><input type="checkbox" id="ytSubs">YouTube 訂閱內容（需已登入）</label>
+    <label class="c"><input type="checkbox" id="ig">Instagram 首頁動態（需已登入）</label>
+  </section>
+  <section>
+    <h2>老闆鍵</h2>
+    <div class="kv"><span>信箱內</span><kbd>Esc</kbd></div>
+    <div class="kv"><span>任何分頁</span><kbd id="cmdKey">Alt+Shift+B</kbd></div>
+    <label class="c"><input type="radio" name="boss" value="sheet">切成試算表畫面</label>
+    <label class="c"><input type="radio" name="boss" value="url">切到指定網址（例如公司系統）</label>
+    <input type="url" id="bossUrl" placeholder="https://" hidden>
+  </section>
+  <section>
+    <h2>低調</h2>
+    <label class="c"><input type="checkbox" id="blur">圖片和影片預覽先模糊，滑過才顯示</label>
+  </section>
+  <div class="saved" id="saved" role="status"></div>
+</main>
+<script src="settings.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

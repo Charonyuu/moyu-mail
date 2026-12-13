@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>收件匣</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:#eef1f6;color:#1f2328}
+a{color:inherit;text-decoration:none}
+.row:hover{box-shadow:inset 0 -1px 0 #e3e7ee,0 1px 3px rgba(30,40,60,.12);position:relative;z-index:1}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #eef1f6">
+  <header style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; flex-wrap: wrap">
+    <button aria-label="選單" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 22px; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3c4350" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div style="display: flex; align-items: center; gap: 10px; width: 190px">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2f5bea" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <span style="font-size: 22px; color: #3c4350">信箱</span>
+    </div>
+    <label style="flex: 1 1 320px; max-width: 720px; display: flex; align-items: center; gap: 12px; background: #e1e6ef; border-radius: 24px; padding: 0 18px; height: 48px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3c4350" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input placeholder="搜尋郵件" aria-label="搜尋郵件" style="border: 0; background: transparent; font: inherit; font-size: 16px; flex: 1; outline: none">
+    </label>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 10px">
+      <a href="Boss.dc.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #c7cedb; font-size: 14px; color: #3c4350">老闆鍵 <kbd style="font: 12px ui-monospace, monospace; background: #fff; border: 1px solid #c7cedb; border-radius: 4px; padding: 1px 5px">Esc</kbd></a>
+      <button aria-label="設定" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 22px; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3c4350" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <span aria-label="帳號" style="width: 36px; height: 36px; border-radius: 18px; background: #5b6cc9; color: #fff; display: grid; place-items: center; font-weight: 700">B</span>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1; gap: 8px; padding: 0 16px 16px 0">
+    <nav style="flex: 1 1 236px; max-width: 256px; padding: 4px 8px 0 8px; display: flex; flex-direction: column; gap: 2px; font-size: 14px">
+      <button style="display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 22px; margin: 4px 0 14px; width: fit-content; border: 0; border-radius: 16px; background: #c8d7fb; font: inherit; font-size: 15px; font-weight: 500; color: #1f2b4d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>撰寫</button>
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 14px; height: 34px; padding: 0 14px 0 24px; border-radius: 17px; background: #d3e0fb; font-weight: 700; color: #1f2b4d"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg><span style="flex: 1">收件匣</span><span>128</span></a>
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 14px; height: 34px; padding: 0 14px 0 24px; border-radius: 17px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span style="flex: 1">已加星號</span></a>
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 14px; height: 34px; padding: 0 14px 0 24px; border-radius: 17px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span style="flex: 1">稍後再看</span></a>
+      <div style="padding: 18px 24px 6px; font-size: 13px; font-weight: 500; color: #4a5260">標籤</div>
+      <sc-for list="{{folders}}" as="f" hint-placeholder-count="8">
+        <a href="Main.dc.html" style="display: flex; align-items: center; gap: 14px; height: 34px; padding: 0 14px 0 24px; border-radius: 17px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{f.color}}"></span><span style="flex: 1">{{f.name}}</span><span style="font-weight: 700">{{f.count}}</span></a>
+      </sc-for>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; background: #fff; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-bottom: 1px solid #e3e7ee; flex-wrap: wrap">
+        <input type="checkbox" aria-label="全選" style="width: 18px; height: 18px; margin: 0 10px">
+        <button aria-label="重新整理" style="width: 40px; height: 40px; border: 0; background: transparent; border-radius: 20px; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3c4350" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <div role="tablist" style="display: flex; gap: 4px; margin-left: 12px">
+          <button role="tab" aria-selected="true" style="height: 36px; padding: 0 14px; border: 0; border-bottom: 3px solid #2f5bea; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #2f5bea">全部</button>
+          <button role="tab" style="height: 36px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #4a5260">PTT</button>
+          <button role="tab" style="height: 36px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #4a5260">Dcard</button>
+          <button role="tab" style="height: 36px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #4a5260">影片</button>
+          <button role="tab" style="height: 36px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-size: 14px; color: #4a5260">相片</button>
+        </div>
+        <span style="margin-left: auto; font-size: 13px; color: #4a5260">第 1–50 封，共 128 封</span>
+      </div>
+      <sc-for list="{{mails}}" as="m" hint-placeholder-count="12">
+        <a class="row" href="{{m.href}}" style="display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 44px; border-bottom: 1px solid #eef1f6; font-size: 14px; background: {{m.bg}}">
+          <input type="checkbox" aria-label="選取" style="width: 18px; height: 18px; margin: 0 4px 0 10px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="{{m.starFill}}" stroke="{{m.starStroke}}" stroke-width="2" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
+          <span style="width: 180px; flex-shrink: 0; font-weight: {{m.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.from}}</span>
+          <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden">
+            <span style="font-size: 12px; padding: 1px 8px; border-radius: 4px; background: {{m.tagBg}}; color: {{m.tagFg}}; flex-shrink: 0">{{m.tag}}</span>
+            <span style="font-weight: {{m.weight}}; flex-shrink: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis">{{m.subject}}</span>
+            <span style="color: #5b6472; overflow: hidden; text-overflow: ellipsis">－ {{m.snippet}}</span>
+          </span>
+          <sc-if value="{{m.attach}}" hint-placeholder-val="{{false}}">
+            <span style="display: flex; align-items: center; gap: 6px; border: 1px solid #c7cedb; border-radius: 14px; padding: 2px 10px 2px 6px; font-size: 12px; color: #3c4350; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{m.attachColor}}" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>{{m.attach}}</span>
+          </sc-if>
+          <span style="width: 72px; text-align: right; flex-shrink: 0; font-size: 13px; font-weight: {{m.weight}}; color: {{m.timeColor}}">{{m.time}}</span>
+        </a>
+      </sc-for>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tags = {
+      Gossiping: ['#fde2d4', '#8a3a12'], Tech_Job: ['#dbe7ff', '#1f3f8a'], Stock: ['#dff3e4', '#1d5c32'],
+      'Dcard 閒聊': ['#e3f1fb', '#11557a'], 'Dcard 工作': ['#e3f1fb', '#11557a'], '訂閱影片': ['#fbe3e3', '#8a1c1c'], 'IG 動態': ['#f3e3fb', '#6a1f86']
+    };
+    const raw = [
+      ['小明不是我 (abc123)', 'Gossiping', '[問卦] 尾牙抽到一台除濕機該開心嗎', '如題 剛剛尾牙抽完 同事抽到現金 我抽到除濕機…', '', '下午 3:12', 1, 1, 'ReadPtt.dc.html'],
+      ['日常料理頻道', '訂閱影片', '五分鐘做出公司便當，同事都在問', '今天示範三道不用開火的便當菜，最後一道…', '影片.mp4 12:48', '下午 2:47', 1, 0, 'ReadYt.dc.html'],
+      ['coffee.daily', 'IG 動態', '週末去了一間藏在巷子裡的咖啡廳', '拉花還是一樣不穩定 但甜點真的很可以…', 'IMG_2041.jpg 等 3 個', '下午 2:30', 1, 0, 'ReadIg.dc.html'],
+      ['匿名 · 某科技公司', 'Dcard 工作', '主管說年終看表現，這樣正常嗎', '進公司一年半 今年專案都有準時交 結果…', '', '下午 1:58', 1, 0, 'ReadPtt.dc.html'],
+      ['engineer_cat', 'Tech_Job', '[請益] 兩個 offer 該選穩定還是成長', '一間外商 一間新創 薪水差不多 想問板上大大…', '', '下午 1:20', 0, 1, 'ReadPtt.dc.html'],
+      ['chartwatcher', 'Stock', '[心得] 存股第五年的一些想法', '分享一下這幾年的配置 以及踩過的坑…', '', '中午 12:05', 0, 0, 'ReadPtt.dc.html'],
+      ['匿名 · 國立大學', 'Dcard 閒聊', '大家午餐都吃什麼？我已經吃膩自助餐', '每天都在公司附近繞 求推薦…', '', '上午 11:42', 0, 0, 'ReadPtt.dc.html'],
+      ['貓咪觀察日記', '訂閱影片', '我家貓學會開冰箱了', '原本以為是我忘記關 結果架攝影機一看…', '影片.mp4 8:02', '上午 10:15', 0, 0, 'ReadYt.dc.html'],
+      ['taipei.eats', 'IG 動態', '這週末市集清單整理好了', '一次整理 6 個市集 地點和時間都在圖裡…', 'IMG_1188.jpg 等 6 個', '上午 9:40', 0, 0, 'ReadIg.dc.html'],
+      ['rainyday (雨天)', 'Gossiping', '[問卦] 為什麼週一早上的會特別長', '明明議程只有三項 開了兩個小時…', '', '上午 9:02', 0, 0, 'ReadPtt.dc.html'],
+      ['匿名 · 某銀行', 'Dcard 工作', '新人第一週就被叫去報告怎麼辦', '還在看文件 主管說下週一要跟客戶簡報…', '', '12月12日', 0, 0, 'ReadPtt.dc.html'],
+      ['wildhiker', 'IG 動態', '合歡山的雲海今天有出來', '凌晨三點出發值得了…', 'IMG_0921.jpg', '12月12日', 0, 0, 'ReadIg.dc.html']
+    ];
+    const mails = raw.map(([from, tag, subject, snippet, attach, time, unread, star, href]) => ({
+      from, tag, subject, snippet, attach, time, href,
+      tagBg: tags[tag][0], tagFg: tags[tag][1],
+      weight: unread ? 700 : 400, bg: unread ? '#ffffff' : '#f5f7fb', timeColor: unread ? '#1f2328' : '#4a5260',
+      starFill: star ? '#e8a317' : 'none', starStroke: star ? '#e8a317' : '#8b93a1',
+      attachColor: tag === '訂閱影片' ? '#c0392b' : '#7b3fa0'
+    }));
+    const folders = [
+      ['PTT／Gossiping', '#e8875a', 23], ['PTT／Tech_Job', '#5b7fe0', 4], ['PTT／Stock', '#4caf6e', ''],
+      ['Dcard／閒聊', '#3aa0d8', 12], ['Dcard／工作', '#3aa0d8', 3], ['YouTube／訂閱', '#d9534f', 8], ['Instagram／動態', '#a55cc7', 15]
+    ].map(([name, color, count]) => ({ name, color, count }));
+    return { mails, folders };
+  }
+}
+</script>
+</body>
+</html>

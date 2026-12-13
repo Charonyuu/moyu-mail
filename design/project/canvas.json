@@ -1,0 +1,14 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-13T11:20:00Z"},"title":"摸魚信箱 設計稿","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":900,"title":"1 收件匣","expand":"fill","is_interactive":true},
+"ReadPtt.dc.html":{"x":1520,"y":0,"w":1440,"h":900,"title":"2 讀信・PTT 文章＋推文串","expand":"fill","is_interactive":true},
+"ReadYt.dc.html":{"x":3040,"y":0,"w":1440,"h":900,"title":"3 讀信・YouTube 影片附件","expand":"fill","is_interactive":true},
+"ReadIg.dc.html":{"x":0,"y":1320,"w":1440,"h":900,"title":"4 讀信・IG 圖片附件","expand":"fill","is_interactive":true},
+"Boss.dc.html":{"x":1520,"y":1320,"w":1440,"h":900,"title":"5 老闆鍵・試算表畫面","expand":"fill","is_interactive":true},
+"Popup.dc.html":{"x":3040,"y":1320,"w":380,"h":680,"title":"6 擴充 popup 設定","is_interactive":true}},
+"order":["Main.dc.html","ReadPtt.dc.html","ReadYt.dc.html","ReadIg.dc.html","Boss.dc.html","Popup.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"收件匣與讀信（點列表任一封進讀信，點老闆鍵切畫面）","kind":"title1","maxW":4480},
+"t2":{"x":0,"y":1020,"text":"老闆鍵與設定","kind":"title1","maxW":4480},
+"n1":{"x":3520,"y":1320,"w":340,"text":"原則：不用任何信箱品牌的 logo、名稱或配色，只叫「信箱風格」。各站內容都當信件：寄件者＝作者／頻道／帳號，主旨＝標題，附件＝影片或圖片。","fill":"orange"}},
+"designSystems":[]}
