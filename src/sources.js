@@ -45,8 +45,9 @@ function pttRows(doc, stopAtSep) {
   return out;
 }
 async function pttList(board) {
-  await chrome.cookies.set({ url: PTT + '/', name: 'over18', value: '1' });
   const doc = parseHTML(await fetchText(`${PTT}/bbs/${board}/index.html`));
+  // PTT 若要求年齡確認，讓使用者自己去網頁版按同意（之後請求會帶他自己的 cookie）
+  if (doc.querySelector('form[action="/ask/over18"]')) throw Object.assign(new Error('需要年齡確認'), { over18: board });
   const rows = pttRows(doc, true);
   const prev = [...doc.querySelectorAll('.btn-group-paging a')].find((a) => a.textContent.includes('上頁'))?.getAttribute('href');
   if (prev) rows.unshift(...pttRows(parseHTML(await fetchText(PTT + prev)), false));
@@ -103,7 +104,8 @@ function ytVideos(data) {
     if (l?.contentId && l.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO' && !out.has(l.contentId)) {
       const md = l.metadata?.lockupMetadataViewModel;
       const rows = (md?.metadata?.contentMetadataViewModel?.metadataRows || []).map((r) => (r.metadataParts || []).map((p) => ytText(p.text)));
-      const badge = JSON.stringify(l.contentImage || {}).match(/"thumbnailBadgeViewModel":\{"text":"([^"]+)"/)?.[1] || '';
+      // 片長在縮圖徽章裡，巢狀位置常改，直接找 m:ss / h:mm:ss
+      const badge = JSON.stringify(l.contentImage || {}).match(/"text":"(\d{1,2}(?::\d{2}){1,2})"/)?.[1] || '';
       out.set(l.contentId, {
         id: l.contentId, title: ytText(md?.title), channel: rows[0]?.[0] || '',
         views: rows[1]?.[0] || '', published: rows[1]?.[1] || '', length: badge, desc: '',
@@ -134,167 +136,10 @@ async function ytList(s) {
     folders.push(['yt:' + kw, 'YouTube／' + kw]);
     mails.push(...vids.slice(0, 12).map((v) => ytMail(v, 'yt:' + kw, kw, 'search')));
   }
+  if (!mails.length) throw new Error('YouTube 這次沒有回傳影片，可能是暫時改版面');
   return { mails, folders };
 }
 async function ytDetail(mail) {
   const pr = extractJSON(await fetchText(mail.url + '&hl=zh-TW'), 'ytInitialPlayerResponse');
   return { body: pr?.videoDetails?.shortDescription || mail.snippet || '' };
-}
-
-// ---------------- 輔助視窗（Dcard、IG 要在真的頁面裡讀） ----------------
-const helpers = {};
-async function waitComplete(tabId, ms = 20000) {
-  for (let t = 0; t < ms; t += 400) {
-    const tab = await chrome.tabs.get(tabId);
-    if (tab.status === 'complete') return;
-    await sleep(400);
-  }
-}
-async function helperRun(key, url, func, args = [], world = 'ISOLATED') {
-  let h = helpers[key];
-  if (h) { try { await chrome.tabs.get(h.tabId); } catch { h = null; } }
-  if (!h) {
-    const w = await chrome.windows.create({ url, state: 'minimized', focused: false });
-    h = helpers[key] = { winId: w.id, tabId: w.tabs[0].id };
-    const { helperWins = [] } = await chrome.storage.session.get('helperWins');
-    chrome.storage.session.set({ helperWins: [...helperWins, w.id] });
-    await waitComplete(h.tabId);
-  } else if ((await chrome.tabs.get(h.tabId)).url !== url) {
-    await chrome.tabs.update(h.tabId, { url });
-    await waitComplete(h.tabId);
-  }
-  clearTimeout(h.timer);
-  h.timer = setTimeout(() => closeHelpers(key), 3 * 60e3); // 閒置三分鐘就關
-  const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: h.tabId }, func, args, world });
-  return result;
-}
-async function closeHelpers(only) {
-  for (const k of Object.keys(helpers)) {
-    if (only && k !== only) continue;
-    chrome.windows.remove(helpers[k].winId).catch(() => {});
-    delete helpers[k];
-  }
-  if (!only) {
-    const { helperWins = [] } = await chrome.storage.session.get('helperWins');
-    helperWins.forEach((id) => chrome.windows.remove(id).catch(() => {}));
-    chrome.storage.session.set({ helperWins: [] });
-  }
-}
-
-// ---------------- Dcard ----------------
-const DCARD = 'https://www.dcard.tw';
-// 這兩個函式在 dcard.tw 頁面裡執行（MAIN world），跟 Dcard 自己的請求一樣。
-async function dcardListInPage(forum) {
-  const challenged = () => /稍候|Just a moment/.test(document.title) || document.querySelector('[name="cf-turnstile-response"], #challenge-form');
-  for (let i = 0; i < 10 && challenged(); i++) await new Promise((r) => setTimeout(r, 1000));
-  if (challenged()) return { challenge: true };
-  try {
-    const r = await fetch(`/service/api/v2/forums/${forum}/posts?popular=true&limit=30`);
-    if (r.ok) return { posts: await r.json() };
-  } catch {}
-  const seen = new Map();
-  for (let i = 0; i < 10 && seen.size < 5; i++) {
-    document.querySelectorAll(`a[href*="/f/${forum}/p/"]`).forEach((a) => {
-      const id = a.getAttribute('href').match(/\/p\/(\d+)/)?.[1];
-      const title = a.textContent.trim();
-      if (id && title && !seen.has(id)) seen.set(id, { id: Number(id), title, excerpt: '', forumAlias: forum });
-    });
-    if (seen.size < 5) await new Promise((r) => setTimeout(r, 800));
-  }
-  return seen.size ? { posts: [...seen.values()] } : { challenge: true };
-}
-async function dcardDetailInPage(id) {
-  try {
-    const [p, c] = await Promise.all([fetch(`/service/api/v2/posts/${id}`), fetch(`/service/api/v2/posts/${id}/comments?limit=50`)]);
-    if (p.ok) return { post: await p.json(), comments: c.ok ? await c.json() : [] };
-  } catch {}
-  return { text: document.querySelector('article')?.innerText || '' };
-}
-function dcardWho(p) { return p.anonymousSchool || !p.school ? '匿名' : [p.school, p.anonymousDepartment ? '' : p.department].filter(Boolean).join(' '); }
-async function dcardList(forum) {
-  const res = await helperRun('dcard', `${DCARD}/f/${forum}`, dcardListInPage, [forum], 'MAIN');
-  if (res?.challenge) throw Object.assign(new Error('challenge'), { challenge: true });
-  return res.posts.map((p) => ({
-    id: 'dcard:' + p.id, src: 'dcard', folder: 'dcard:' + forum, tag: 'Dcard ' + (p.forumName || forum),
-    from: dcardWho(p), fromAddr: `${p.gender === 'F' ? '女' : p.gender === 'M' ? '男' : '卡友'}@${p.forumName || forum}`,
-    subject: p.title, snippet: p.excerpt || '', time: p.createdAt ? Date.parse(p.createdAt) : Date.now(),
-    url: `${DCARD}/f/${p.forumAlias || forum}/p/${p.id}`, dcardId: p.id,
-    meta: p.likeCount != null ? `${p.likeCount} 個心情・${p.commentCount} 則留言` : '',
-  }));
-}
-async function dcardDetail(mail) {
-  let res = await helperRun('dcard', mail.url.replace(/\/p\/.*/, ''), dcardDetailInPage, [mail.dcardId], 'MAIN');
-  if (!res.post) res = await helperRun('dcard', mail.url, dcardDetailInPage, [mail.dcardId], 'MAIN');
-  if (!res.post) return { body: res.text || '讀不到內文，請按「在原站開啟」。', replies: [], images: [] };
-  const lines = (res.post.content || '').split('\n');
-  const images = lines.map((l) => l.trim()).filter((l) => IMG_RE.test(l) || /megapx|imgur/.test(l) && /^https?:\/\//.test(l));
-  return {
-    body: lines.filter((l) => !images.includes(l.trim())).join('\n').trim(),
-    images,
-    replies: (Array.isArray(res.comments) ? res.comments : []).filter((c) => !c.hidden && c.content).map((c) => ({
-      kind: `B${c.floor}`, user: dcardWho(c), text: c.content, time: c.createdAt ? new Date(c.createdAt).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
-    })),
-  };
-}
-
-// ---------------- Instagram ----------------
-// 在 instagram.com 首頁裡執行：捲幾次，把貼文卡片讀出來。
-async function igListInPage(rounds) {
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  for (let i = 0; i < 20 && !document.querySelector('article'); i++) {
-    if (location.pathname.startsWith('/accounts/login') || document.querySelector('input[name="username"]')) return { login: true };
-    await wait(500);
-  }
-  if (!document.querySelector('article')) return { login: !document.cookie.includes('ds_user_id') };
-  const posts = new Map();
-  const read = (art) => {
-    const hrefs = [...art.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
-    const code = hrefs.map((h) => h.match(/\/(?:p|reel)\/([\w-]+)/)?.[1]).find(Boolean);
-    if (!code || posts.has(code)) return;
-    const user = hrefs.map((h) => h.match(/^\/([\w.]+)\/$/)?.[1]).find(Boolean) || '';
-    const lines = art.innerText.split('\n').map((l) => l.trim()).filter(Boolean);
-    const at = lines.indexOf(user, lines.indexOf(user) + 1);
-    const caption = (at > 0 ? lines.slice(at + 1) : []).filter((l) => !/^(更多|more|…|查看全部.*|View all.*|新增留言.*|Add a comment.*|查看翻譯|See translation)$/i.test(l)).join('\n').replace(/\.\.\.\s*$/, '');
-    const imgs = [...art.querySelectorAll('img')].filter((im) => !/大頭貼照|profile picture/i.test(im.alt) && im.getBoundingClientRect().width > 150).map((im) => im.currentSrc || im.src);
-    const video = art.querySelector('video');
-    posts.set(code, {
-      code, user, caption, imgs: [...new Set(imgs)], video: !!video, poster: video?.poster || '',
-      time: art.querySelector('time')?.getAttribute('datetime') || '', sponsored: /贊助|Sponsored/.test(art.innerText.slice(0, 200)),
-    });
-  };
-  for (let i = 0; i < rounds; i++) {
-    document.querySelectorAll('article').forEach(read);
-    window.scrollBy(0, innerHeight * 1.5);
-    await wait(900);
-  }
-  document.querySelectorAll('article').forEach(read);
-  return { posts: [...posts.values()].filter((p) => !p.sponsored) };
-}
-async function igList() {
-  const res = await helperRun('ig', 'https://www.instagram.com/', igListInPage, [6]);
-  if (res?.login) throw Object.assign(new Error('login'), { login: true });
-  return res.posts.map((p) => {
-    const [first = '', ...rest] = p.caption.split('\n');
-    const media = p.imgs.length ? p.imgs : p.poster ? [p.poster] : [];
-    return {
-      id: 'ig:' + p.code, src: 'ig', folder: 'ig:feed', tag: 'IG 動態', from: p.user, fromAddr: `${p.user}@instagram`,
-      subject: first || '（沒有文字）', snippet: rest.join(' '), body: p.caption, time: p.time ? Date.parse(p.time) : Date.now(),
-      url: `https://www.instagram.com/p/${p.code}/`, images: media, isVideo: p.video,
-      attach: media.length ? { kind: 'image', name: `IMG_${p.code.slice(0, 4).toUpperCase()}.jpg`, count: media.length } : null,
-    };
-  });
-}
-// 讀信時抓貼文頁：og 標籤有完整內文、讚數和封面圖（影片也有）。
-async function igDetail(mail) {
-  const base = { body: mail.body || '', images: mail.images || [] };
-  try {
-    const doc = parseHTML(await fetchText(mail.url));
-    const og = (p) => doc.querySelector(`meta[property="og:${p}"]`)?.content || '';
-    const m = og('description').match(/^(.*?) - [\s\S]*?:\s*"([\s\S]*)"\.?$/);
-    return {
-      body: m?.[2] || base.body,
-      meta: m?.[1] || '',
-      images: base.images.length ? base.images : og('image') ? [og('image')] : [],
-    };
-  } catch { return base; }
 }

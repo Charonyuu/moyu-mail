@@ -15,12 +15,15 @@ const ICON = {
   reply: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 5 5v6"/>',
   prev: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+  chevL: '<path d="M15 6l-6 6 6 6"/>',
+  chevR: '<path d="M9 6l6 6-6 6"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const PTT_TAGS = [['#fde2d4', '#8a3a12', '#e8875a'], ['#dbe7ff', '#1f3f8a', '#5b7fe0'], ['#dff3e4', '#1d5c32', '#4caf6e'], ['#fdf1cc', '#7a5a00', '#d4a017']];
-const SRC_TAG = { dcard: ['#e3f1fb', '#11557a', '#3aa0d8'], yt: ['#fbe3e3', '#8a1c1c', '#d9534f'], ig: ['#f3e3fb', '#6a1f86', '#a55cc7'], sys: ['#eef1f6', '#3c4350', '#8b93a1'] };
-const ORDER = ['ptt', 'dcard', 'yt', 'ig'];
-const TABS = [['all', '全部'], ['ptt', 'PTT'], ['dcard', 'Dcard'], ['yt', '影片'], ['ig', '相片']];
+const SRC_TAG = { yt: ['#fbe3e3', '#8a1c1c', '#d9534f'], sys: ['#eef1f6', '#3c4350', '#8b93a1'] };
+const ORDER = ['ptt', 'yt'];
+const TABS = [['all', '全部'], ['ptt', 'PTT'], ['yt', '影片']];
 
 const S = {
   settings: null, mails: new Map(), folders: [], details: new Map(),
@@ -56,8 +59,7 @@ async function job(name, fn) {
   S.pending.delete(name); render();
 }
 function handleError(name, e) {
-  if (e.challenge) return sysMail('dcard', 'Dcard 需要你先通過一次驗證', 'Dcard 有防機器人的驗證，偶爾會要求確認你是真人。\n按下面的按鈕開 Dcard，勾一下驗證，再回來按重新整理就能收到 Dcard 的信。', { label: '開 Dcard 驗證', url: 'https://www.dcard.tw/f' });
-  if (e.login) return sysMail('ig', 'Instagram 需要先登入', '摸魚信箱讀的是你自己登入後看到的 IG 首頁動態。\n請先在這個瀏覽器登入 Instagram，再回來按重新整理。', { label: '開 Instagram 登入', url: 'https://www.instagram.com/' });
+  if (e.over18) return sysMail('over18', `PTT ${e.over18} 板要先確認年齡`, `這個看板要確認已滿 18 歲才能看。\n如果你已滿 18 歲，按下面的按鈕到 PTT 網頁版按「我同意」，再回來按重新整理。`, { label: '開 PTT 確認年齡', url: `https://www.ptt.cc/bbs/${e.over18}/index.html` });
   sysMail('err:' + name, `${name} 收信失敗`, `錯誤：${e.message}\n可以稍後按重新整理再試一次。`);
 }
 async function loadAll() {
@@ -65,7 +67,6 @@ async function loadAll() {
   S.mails = new Map([...S.mails].filter(([id]) => !id.startsWith('sys:')));
   S.folders = [
     ...s.ptt.map((b, i) => ['ptt:' + b, 'PTT／' + b, PTT_TAGS[i % PTT_TAGS.length][2]]),
-    ...s.dcard.map((f) => ['dcard:' + f, 'Dcard／' + f, SRC_TAG.dcard[2]]),
   ];
   const jobs = [
     ...s.ptt.map((b) => job('PTT ' + b, async () => { addMails(await pttList(b)); prefetchPtt(); })),
@@ -75,11 +76,6 @@ async function loadAll() {
       addMails(r.mails);
     }),
   ];
-  // Dcard 和 IG 共用輔助視窗，依序跑比較穩。
-  jobs.push((async () => {
-    for (const f of s.dcard) await job('Dcard ' + f, async () => addMails(await dcardList(f)));
-    if (s.ig) { S.folders.push(['ig:feed', 'Instagram／動態', SRC_TAG.ig[2]]); await job('Instagram', async () => addMails(await igList())); }
-  })());
   await Promise.all(jobs);
 }
 let prefetching = false;
@@ -133,15 +129,17 @@ function renderList() {
   $('#main').innerHTML = `<div class="bar">
       <input type="checkbox" aria-label="全選" style="width:18px;height:18px;margin:0 10px">
       <button class="icon-btn" aria-label="重新整理" id="refresh">${svg('refresh')}</button>
+      <button class="icon-btn" aria-label="更多" data-noop>${svg('dots')}</button>
       <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button class="tab${S.tab === k ? ' on' : ''}" role="tab" aria-selected="${S.tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>
-      <span class="muted right">${list.length ? `第 1–${list.length} 封，共 ${list.length} 封` : ''}</span>
+      <span class="muted right">${list.length ? `1–${list.length} 列，共 ${list.length} 列` : ''}</span>
+      <button class="icon-btn" aria-label="較新" disabled>${svg('chevL')}</button><button class="icon-btn" aria-label="較舊" disabled>${svg('chevR')}</button>
     </div>${status}
     <div class="list">${list.length ? list.map(rowHTML).join('') : `<div class="empty">${S.pending.size ? '收信中…' : '這裡沒有信件'}</div>`}</div>`;
 }
 function rowHTML(m) {
   const [bg, fg] = tagColor(m);
   const a = m.attach;
-  const chip = a ? `<span class="chip">${a.kind === 'video' ? svg('video').replace('<svg', '<svg style="color:#c0392b"') : svg('image').replace('<svg', '<svg style="color:#7b3fa0"')}${esc(a.kind === 'video' ? `${a.name}${a.length ? ' ' + a.length : ''}` : a.count > 1 && m.src === 'ig' ? `${a.name} 等 ${a.count} 個` : a.name)}</span>` : '';
+  const chip = a ? `<span class="chip">${a.kind === 'video' ? svg('video').replace('<svg', '<svg style="color:#c0392b"') : svg('image').replace('<svg', '<svg style="color:#7b3fa0"')}${esc(a.kind === 'video' ? `${a.name}${a.length ? ' ' + a.length : ''}` : a.name)}</span>` : '';
   return `<div class="row${S.read.has(m.id) ? '' : ' unread'}" data-open="${esc(m.id)}">
     <input type="checkbox" aria-label="選取" data-noopen>
     <button class="star${S.star.has(m.id) ? ' on' : ''}" aria-label="加星號" data-star="${esc(m.id)}">${svg('star')}</button>
@@ -179,7 +177,7 @@ async function renderReader(id) {
   let d = S.details.get(id);
   try {
     if (!d) {
-      d = m.src === 'ptt' ? await pttDetail(m) : m.src === 'dcard' ? await dcardDetail(m) : m.src === 'yt' ? await ytDetail(m) : m.src === 'ig' ? await igDetail(m) : { body: m.body || '' };
+      d = m.src === 'ptt' ? await pttDetail(m) : m.src === 'yt' ? await ytDetail(m) : { body: m.body || '' };
       S.details.set(id, d);
     }
   } catch (e) { d = { body: `讀取失敗：${e.message}` }; }
@@ -187,7 +185,7 @@ async function renderReader(id) {
   $('#detail').innerHTML = detailHTML(m, d);
 }
 function detailHTML(m, d) {
-  let h = `<div class="content">${esc(d.body || (m.src === 'ig' ? '' : '（沒有內文）'))}</div>`;
+  let h = `<div class="content">${esc(d.body || '（沒有內文）')}</div>`;
   if (d.meta || m.meta) h += `<div class="muted" style="margin-top:8px">${esc(d.meta || m.meta)}</div>`;
   if (m.src === 'yt') {
     h += `<div style="display:flex;flex-direction:column;gap:10px;margin-top:18px"><div class="muted">1 個附件・點一下在信裡播放</div>
@@ -266,7 +264,6 @@ document.addEventListener('click', (e) => {
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(m.videoId)}?autoplay=1&rel=0`;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
     t.closest('#play').replaceChildren(f);
     return;
   }
@@ -281,7 +278,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); setBoss(!S.boss); }
 });
 window.addEventListener('hashchange', route);
-window.addEventListener('pagehide', () => closeHelpers());
 chrome.runtime.onMessage.addListener(async (msg) => {
   if (msg.boss && msg.boss === (await chrome.tabs.getCurrent())?.id) setBoss(!S.boss);
 });
@@ -289,18 +285,22 @@ chrome.storage.onChanged.addListener(async (ch, area) => {
   if (area !== 'sync') return;
   S.settings = await getSettings();
   document.body.classList.toggle('blur', S.settings.blur);
-  if (['ptt', 'dcard', 'ytKeywords', 'ytSubs', 'ig'].some((k) => k in ch)) { S.mails.clear(); S.details.clear(); loadAll(); }
+  if (['ptt', 'ytKeywords', 'ytSubs'].some((k) => k in ch)) { S.mails.clear(); S.details.clear(); loadAll(); }
 });
 
+// 只改本擴充自己發出的請求（initiatorDomains），不碰使用者其他分頁。
+async function applyRules() {
+  const addRules = [
+    // YouTube 內嵌要有 Referer 才肯播（擴充頁不會送）
+    { id: 1, priority: 1, action: { type: 'modifyHeaders', requestHeaders: [{ header: 'referer', operation: 'set', value: 'https://moyu-mail.local/' }] },
+      condition: { requestDomains: ['youtube-nocookie.com', 'youtube.com'], resourceTypes: ['sub_frame'], initiatorDomains: [chrome.runtime.id] } },
+  ];
+  await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [1, 2], addRules });
+}
+
 (async function init() {
-  // YouTube 內嵌要有 Referer 才肯播（擴充頁不會送），只對本擴充發出的內嵌補上。
-  await chrome.declarativeNetRequest.updateSessionRules({
-    removeRuleIds: [1],
-    addRules: [{ id: 1, priority: 1, action: { type: 'modifyHeaders', requestHeaders: [{ header: 'referer', operation: 'set', value: 'https://moyu-mail.local/' }] },
-      condition: { requestDomains: ['youtube-nocookie.com', 'youtube.com'], resourceTypes: ['sub_frame'], initiatorDomains: [chrome.runtime.id] } }],
-  });
-  await closeHelpers(); // 上次沒關掉的輔助視窗
   S.settings = await getSettings();
+  await applyRules();
   document.body.classList.toggle('blur', S.settings.blur);
   const st = await chrome.storage.local.get(['read', 'star', 'later']);
   S.read = new Set(st.read || []); S.star = new Set(st.star || []); S.later = new Set(st.later || []);

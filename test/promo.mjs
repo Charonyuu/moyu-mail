@@ -19,8 +19,8 @@ const ctx = await chromium.launchPersistentContext(prof, {
 let [sw] = ctx.serviceWorkers();
 if (!sw) sw = await ctx.waitForEvent('serviceworker');
 const id = sw.url().split('/')[2];
-// 示範用不開 IG（測試瀏覽器沒登入），看板挑比較生活的。
-await sw.evaluate(() => chrome.storage.sync.set({ ig: false, ptt: ['Tech_Job', 'Lifeismoney', 'Stock'], dcard: [], ytKeywords: ['貓', '料理'] }));
+// 看板挑比較生活的。
+await sw.evaluate(() => chrome.storage.sync.set({ ptt: ['Tech_Job', 'Lifeismoney', 'Stock'], ytKeywords: ['貓', '料理'] }));
 const p = await ctx.newPage();
 const t = Date.now();
 await p.goto(`chrome-extension://${id}/mail.html`);

@@ -19,6 +19,8 @@ let [sw] = ctx.serviceWorkers();
 if (!sw) sw = await ctx.waitForEvent('serviceworker');
 const id = sw.url().split('/')[2];
 const errors = [];
+// 加上 Gossiping（曾經要年齡確認的看板）
+await sw.evaluate(() => chrome.storage.sync.set({ ptt: ['Gossiping', 'Tech_Job'] }));
 const p = await ctx.newPage();
 p.on('pageerror', (e) => errors.push('pageerror ' + e.message));
 p.on('console', (m) => m.type() === 'error' || m.type() === 'warning' ? errors.push(m.type() + ' ' + m.text()) : 0);
@@ -27,12 +29,14 @@ await p.goto(`chrome-extension://${id}/mail.html`);
 for (let i = 0; i < 60; i++) { if (!(await p.$('.status'))) break; await p.waitForTimeout(1000); }
 await p.waitForTimeout(1500);
 const counts = await p.evaluate(() => { const c = {}; for (const m of S.mails.values()) c[m.src] = (c[m.src] || 0) + 1; return c; });
-console.log('counts', JSON.stringify(counts));
+console.log('counts', JSON.stringify(counts), 'folders', await p.evaluate(() => S.folders.map((f) => f[0] + ':' + [...S.mails.values()].filter((m) => m.folder === f[0]).length).join(' ')));
+// 背景頁認得出信箱分頁（老闆鍵、開啟信箱靠這個）
+console.log('contexts', await sw.evaluate(async () => (await chrome.runtime.getContexts({ contextTypes: ['TAB'] })).map((c) => c.tabId + ' ' + c.documentUrl).join(', ')));
 await shot('1-inbox');
-for (const src of ['ptt', 'yt', 'dcard', 'ig', 'sys']) {
+for (const src of ['ptt', 'yt', 'sys']) {
   const mid = await p.evaluate((s) => {
     const ms = [...S.mails.values()].filter((m) => m.src === s);
-    const score = (m) => s === 'ptt' ? (S.details.get(m.id)?.replies?.length || 0) + (m.attach ? 30 : 0) : s === 'dcard' ? Number(m.meta?.match(/(\d+) 則留言/)?.[1] || 0) : m.time;
+    const score = (m) => s === 'ptt' ? (S.details.get(m.id)?.replies?.length || 0) + (m.attach ? 30 : 0) : m.time;
     return ms.sort((a, b) => score(b) - score(a))[0]?.id;
   }, src);
   if (!mid) { console.log('no mail for', src); continue; }
@@ -41,7 +45,7 @@ for (const src of ['ptt', 'yt', 'dcard', 'ig', 'sys']) {
   await p.waitForTimeout(1500);
   if (src === 'yt') { await p.click('#play'); await p.waitForTimeout(6000); }
   await shot('2-read-' + src);
-  if (src === 'ptt' || src === 'dcard') { await p.$eval('.reader', (r) => (r.scrollTop = r.scrollHeight)); await p.waitForTimeout(800); await shot('2-read-' + src + '-bottom'); }
+  if (src === 'ptt') { await p.$eval('.reader', (r) => (r.scrollTop = r.scrollHeight)); await p.waitForTimeout(800); await shot('2-read-' + src + '-bottom'); }
   console.log('read', src, (await p.$eval('#detail', (d) => d.innerText.slice(0, 120).replace(/\n/g, ' / '))));
 }
 await p.keyboard.press('Escape');
@@ -56,6 +60,11 @@ await pp.setViewportSize({ width: 380, height: 640 });
 await pp.goto(`chrome-extension://${id}/popup.html`);
 await pp.waitForTimeout(500);
 await pp.screenshot({ path: path.join(out, '4-popup.png') });
+// 開啟信箱：已有信箱分頁就切過去，不另開
+const before = ctx.pages().length;
+await pp.click('#open').catch(() => {});
+await p.waitForTimeout(800);
+console.log('open-mail reused tab', ctx.pages().length <= before);
 console.log('errors', JSON.stringify(errors.slice(0, 20), null, 1));
 await ctx.close();
 fs.rmSync(prof, { recursive: true, force: true });

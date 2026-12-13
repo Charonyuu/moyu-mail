@@ -1,20 +1,36 @@
 {
   "manifest_version": 3,
   "name": "摸魚信箱",
-  "version": "0.1.0",
-  "description": "把 PTT、Dcard、YouTube、Instagram 變成信箱風格的收件匣，按 Esc 一鍵切成試算表。",
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_popup": "popup.html", "default_title": "摸魚信箱" },
-  "background": { "service_worker": "background.js" },
-  "permissions": ["storage", "cookies", "declarativeNetRequest", "scripting", "tabs"],
+  "version": "1.0.0",
+  "description": "用信箱風格的介面低調閱讀 PTT 看板和 YouTube 影片；按 Esc 一鍵切成試算表畫面，保護螢幕隱私。",
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "摸魚信箱"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "declarativeNetRequest"
+  ],
   "host_permissions": [
     "https://www.ptt.cc/*",
-    "https://www.dcard.tw/*",
     "https://www.youtube.com/*",
-    "https://www.youtube-nocookie.com/*",
-    "https://www.instagram.com/*"
+    "https://www.youtube-nocookie.com/*"
   ],
   "commands": {
-    "boss-key": { "suggested_key": { "default": "Alt+Shift+B" }, "description": "老闆鍵：切成工作畫面" }
-  }
+    "boss-key": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "老闆鍵：切成工作畫面"
+    }
+  },
+  "minimum_chrome_version": "116"
 }
